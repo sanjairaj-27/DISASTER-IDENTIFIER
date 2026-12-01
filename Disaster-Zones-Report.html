@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Disaster Zones — Developed Web App Documentation</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #172235;
+      margin: 0;
+      font-size: 11pt;
+      line-height: 1.5;
+    }
+    .cover {
+      background: #101b2d;
+      color: #fff;
+      padding: 24px 26px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .cover small {
+      display: block;
+      color: #eeb52f;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      font-size: 8.5pt;
+      margin-bottom: 6px;
+    }
+    .cover h1 { margin: 0 0 6px; font-size: 22pt; }
+    .cover p { margin: 0; color: #cbd5e1; font-size: 10.5pt; }
+    h2 {
+      font-size: 13.5pt;
+      color: #101b2d;
+      border-bottom: 2px solid #eeb52f;
+      padding-bottom: 4px;
+      margin: 18px 0 10px;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 11pt; margin: 12px 0 4px; color: #17263d; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card {
+      border: 1px solid #d9e2ec;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      break-inside: avoid;
+    }
+    .card b { display: block; color: #101b2d; margin-bottom: 3px; font-size: 10pt; }
+    .card span { font-size: 9.5pt; color: #475569; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 9.5pt;
+      break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #d9e2ec;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #101b2d; color: #fff; font-size: 9pt; }
+    code {
+      font-family: Consolas, monospace;
+      background: #eef2f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9pt;
+    }
+    pre {
+      background: #101b2d;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      break-inside: avoid;
+    }
+    ul { margin: 4px 0 10px 18px; padding: 0; }
+    li { margin-bottom: 4px; font-size: 9.8pt; }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <small>DEVELOPED APPLICATION DOSSIER · PROMPTWARS × TECHSPARK</small>
+    <h1>Disaster Zones</h1>
+    <p>NavIC-Enabled Agentic Disaster Assessment &amp; Emergency Response Command Web App (Independent of GPS)</p>
+  </header>
+
+  <h2>1. Application Overview</h2>
+  <p>
+    <strong>Disaster Zones</strong> is a responsive web application built for real-time disaster situational awareness,
+    multi-scenario emergency planning, and <strong>ISRO NavIC (IRNSS / NVS)</strong> location identification across India
+    without relying on GPS.
+  </p>
+  <ul>
+    <li><strong>NavIC Location Identifier (Non-GPS):</strong> Encodes and decodes canonical regional identifiers such as <code>NAVIC-IN-TN-130827N-0802707E</code>, calculates grid cells (<code>IND-TN-1308-8027 · ITRF/WGS84</code>), checks NavIC primary coverage (India + 1,500 km), and switches across <code>L5+S</code>, <code>L1+L5</code>, and <code>S-Band</code> modes.</li>
+    <li><strong>Multi-Problem Scenario Switching:</strong> Switch seamlessly between <em>Chennai Urban Flood</em>, <em>Wayanad Landslide</em>, <em>Guwahati River Flood</em>, and <em>Puri Cyclone Surge</em>—updating detections, KPIs, rescue corridors, NavIC alerts, and UAV imagery.</li>
+    <li><strong>Rescuer Location &amp; Geographic Maps:</strong> Interactive Leaflet incident map with Street, Satellite Imagery, and Geographic Topo layers, live <strong>Rescuer Unit (R)</strong> marker, click-to-reposition Rescuer mode, plus a regional <strong>India Geographic &amp; NavIC Footprint Map</strong>.</li>
+    <li><strong>UAV Reconnaissance Imagery:</strong> Dedicated aerial orthophoto feed per disaster problem with toggleable NavIC HUD detection bounding boxes.</li>
+    <li><strong>Light &amp; Dark Theme:</strong> Built-in Light Command and Tactical Dark theme toggle persisted via <code>localStorage</code>.</li>
+  </ul>
+
+  <h2>2. Alignment with the 6 Evaluation Parameters</h2>
+  <div class="grid">
+    <div class="card">
+      <b>01 · Code Quality</b>
+      <span>Clean separation into <code>navic.js</code> (pure location/validation engine), <code>app.js</code> (UI controller), <code>styles.css</code>, and <code>index.html</code> with JSDoc docstrings and zero duplicated logic.</span>
+    </div>
+    <div class="card">
+      <b>02 · Security</b>
+      <span>Strict Content Security Policy (CSP), zero unsafe <code>innerHTML</code> interpolation of external data (DOM builders + <code>textContent</code>), bounds checks, 100 MB file cap, and CSV formula-injection neutralization.</span>
+    </div>
+    <div class="card">
+      <b>03 · Efficiency</b>
+      <span>Zero heavy frameworks—vanilla ES6 + Leaflet + local SVG aerial imagery. Object URLs are revoked immediately after image thumbnail load; Service Worker uses network-first with offline cache fallback.</span>
+    </div>
+    <div class="card">
+      <b>04 · Testing</b>
+      <span>Includes an automated browser test suite (<code>tests.html</code> + <code>tests.js</code>) verifying NavIC ID roundtrips, regional codes, coverage zones, Haversine distance, XSS stripping, and CSV sanitization.</span>
+    </div>
+    <div class="card">
+      <b>05 · Accessibility</b>
+      <span>Semantic HTML5 landmarks, skip-to-content link, ARIA labels/live regions, <code>Escape</code> key &amp; focus restoration on modals, visible <code>:focus-visible</code> rings, and WCAG AA contrast ratios.</span>
+    </div>
+    <div class="card">
+      <b>06 · Problem Statement Alignment</b>
+      <span>Directly solves Indian disaster response using NavIC (IRNSS L5/S/L1) identifiers, multi-problem incident management, Rescuer routing, UAV imagery, and structured GeoJSON/CSV/JSON exports.</span>
+    </div>
+  </div>
+
+  <h2>3. Developed File Inventory</h2>
+  <table>
+    <thead>
+      <tr><th>File</th><th>Role &amp; Responsibilities</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>index.html</code></td><td>Main Disaster Zones dashboard, NavIC locator panel, Leaflet incident map, UAV image HUD, India geographic map, detections table, ingestion, and exports.</td></tr>
+      <tr><td><code>styles.css</code></td><td>Command layout, WCAG AA color tokens, Dark/Light theme variables (<code>[data-theme="dark"]</code>), responsive breakpoints, and map marker styling.</td></tr>
+      <tr><td><code>navic.js</code></td><td>Pure NavIC encoding/decoding engine, coverage checks, coordinate validation, <code>sanitizeText</code>, <code>sanitizeCsvCell</code>, and <code>normalizeDetection</code>.</td></tr>
+      <tr><td><code>app.js</code></td><td>4 disaster problem datasets, Leaflet Street/Satellite/Topo + India maps, Rescuer live marker &amp; move mode, UAV imagery switcher, local file parser, and theme persistence.</td></tr>
+      <tr><td><code>tests.html</code> / <code>tests.js</code></td><td>Unit &amp; security verification suite testing NavIC logic and sanitization rules.</td></tr>
+      <tr><td><code>sw.js</code> / <code>manifest.json</code></td><td>Network-first PWA Service Worker (<code>disaster-zones-navic-v3</code>) and Web App Manifest.</td></tr>
+      <tr><td><code>assets/*.svg</code></td><td>Four custom nadir UAV aerial orthophoto assets (<code>chennai-uav.svg</code>, <code>wayanad-uav.svg</code>, <code>guwahati-uav.svg</code>, <code>puri-uav.svg</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. NavIC Identifier Format &amp; Disaster Scenarios</h2>
+  <table>
+    <thead>
+      <tr><th>Problem Scenario</th><th>Mission ID</th><th>Rescuer Unit</th><th>Primary NavIC Location ID</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Chennai Urban Flood</td><td>ISRO-DMSP-UAV-09</td><td>NDRF Boat Unit Alpha</td><td><code>NAVIC-IN-TN-130827N-0802707E</code></td></tr>
+      <tr><td>Wayanad Landslide</td><td>ISRO-DMSP-UAV-14</td><td>NDRF Mountain Rescue 2</td><td><code>NAVIC-IN-KL-115310N-0761350E</code></td></tr>
+      <tr><td>Guwahati River Flood</td><td>ISRO-DMSP-UAV-21</td><td>SDRF Hovercraft Alpha</td><td><code>NAVIC-IN-AS-261445N-0917362E</code></td></tr>
+      <tr><td>Puri Cyclone Surge</td><td>ISRO-DMSP-UAV-33</td><td>ODRAF Rapid Boat Team</td><td><code>NAVIC-IN-OD-198135N-0858312E</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Core NavIC Encoding Excerpt (<code>navic.js</code>)</h2>
+  <pre>function encodeNavicId(lat, lon) {
+  if (!isValidCoordinate(lat, lon)) {
+    throw new RangeError("Coordinates out of valid range");
+  }
+  const region = getRegionCode(lat, lon);
+  const latHem = lat &gt;= 0 ? "N" : "S";
+  const lonHem = lon &gt;= 0 ? "E" : "W";
+  const latCode = Math.round(Math.abs(lat) * 10000).toString().padStart(6, "0");
+  const lonCode = Math.round(Math.abs(lon) * 10000).toString().padStart(7, "0");
+  return `NAVIC-IN-${region}-${latCode}${latHem}-${lonCode}${lonHem}`;
+}</pre>
+</body>
+</html>

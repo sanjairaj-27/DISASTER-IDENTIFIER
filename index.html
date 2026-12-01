@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="ResQ AI — Agentic disaster assessment and emergency response dashboard using NavIC (IRNSS) location identification">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com https://*.tile.opentopomap.org https://unpkg.com; connect-src 'self';">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Disaster Zones — NavIC Disaster Response Command</title>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Command sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">D</div>
+      <div>
+        <b>Disaster<span>Zones</span></b>
+        <small>NAVIC DISASTER INTELLIGENCE</small>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <span class="live-dot" aria-hidden="true"></span> NAVIC L5+S LOCK <span class="tag">IRNSS-ONLY</span>
+    </div>
+
+    <nav aria-label="Primary">
+      <p class="nav-label">COMMAND</p>
+      <a class="nav-item active" href="#overview" data-section="overview"><span>◫</span> Overview</a>
+      <a class="nav-item" href="#navic-panel" data-section="navic-panel"><span>✦</span> NavIC locator</a>
+      <a class="nav-item" href="#map-section" data-section="map-section"><span>⌖</span> Live map</a>
+      <a class="nav-item" href="#imagery-section" data-section="imagery-section"><span>▣</span> UAV &amp; India map</a>
+      <a class="nav-item" href="#detections" data-section="detections"><span>▦</span> Detections <i id="navDetectionCount">4</i></a>
+      <a class="nav-item" href="#dispatch" data-section="dispatch"><span>➤</span> Response planner</a>
+
+      <p class="nav-label">OPERATIONS</p>
+      <a class="nav-item" href="#agents" data-section="agents"><span>✣</span> AI agents</a>
+      <a class="nav-item" href="#ingest" data-section="ingest"><span>⇧</span> Data ingestion</a>
+      <a class="nav-item" href="#exports" data-section="exports"><span>⇩</span> Exports &amp; reports</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="operator">
+        <div class="avatar">OC</div>
+        <div>
+          <b>Operations Centre</b>
+          <small>Incident commander</small>
+        </div>
+        <span class="more">•••</span>
+      </div>
+      <small class="version">ResQ AI · NavIC IRNSS v1.2</small>
+    </div>
+  </aside>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <header class="topbar">
+      <div class="crumb">Command centre <span>/</span> <b id="activeScenarioCrumb">Chennai flood response · NavIC</b></div>
+      <div class="top-actions">
+        <span class="navic-chip" id="topNavicChip" title="Active NavIC constellation lock">
+          <i></i> NavIC L5+S · 7 SVs · HDOP 1.12
+        </span>
+        <button class="small-btn" type="button" id="themeToggleBtn" aria-pressed="false" title="Switch light or dark theme">🌙 Dark</button>
+        <span class="clock" id="clock">--:--:-- IST</span>
+        <span class="status-pill"><i></i> Systems operational</span>
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notifBtn" title="NavIC alerts &amp; activity" aria-expanded="false" aria-controls="notifPopover">
+            🔔<em id="notifBadge"></em>
+          </button>
+          <div class="notif-popover" id="notifPopover" role="region" aria-label="NavIC Alerts">
+            <div class="notif-head">
+              <b>NavIC Messaging &amp; Log</b>
+              <button class="link-btn" id="clearNotifBtn">Mark read</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+        <button class="user-btn" title="Operations Centre">OC</button>
+      </div>
+    </header>
+
+    <section class="page-head" id="overview">
+      <div>
+        <div class="eyebrow">INCIDENT <span>·</span> <span id="incidentRegionLabel">CHENNAI, TAMIL NADU</span> <span>·</span> NAVIC PRIMARY ZONE</div>
+        <h1>Disaster response overview</h1>
+        <p>Multi-source intelligence, NavIC (IRNSS) location identification, and coordinated emergency response — independent of GPS.</p>
+      </div>
+      <div class="head-buttons">
+        <select id="problemSelect" class="small-select header-select" aria-label="Select disaster problem scenario">
+          <option value="chennai">Problem 1: Chennai Urban Flood</option>
+          <option value="wayanad">Problem 2: Wayanad Landslide</option>
+          <option value="guwahati">Problem 3: Guwahati River Flood</option>
+          <option value="puri">Problem 4: Puri Cyclone Surge</option>
+        </select>
+        <button class="btn btn-ghost" id="refreshBtn">↻ Refresh NavIC fix</button>
+        <button class="btn btn-primary" id="newIncidentBtn">＋ New incident</button>
+      </div>
+    </section>
+
+    <div class="demo-banner" id="demoBanner">
+      <b>NAVIC DEMO</b>
+      <span>Location identification uses <strong>ISRO NavIC (IRNSS L5 + S-Band + L1)</strong> grid encoding and simulated constellation telemetry — not GPS. Verify all coordinates before operational dispatch.</span>
+      <button id="dismissBanner" aria-label="Dismiss notice">×</button>
+    </div>
+
+    <section class="metric-grid">
+      <article class="metric">
+        <div class="metric-top"><span>People at risk</span><span class="metric-icon red">♙</span></div>
+        <strong id="kpiPeople">04</strong>
+        <small id="kpiPeopleSub"><b class="red-text">Critical</b> · rooftop stranded group</small>
+        <div class="metric-foot"><span class="mini-bar red-bar"></span><span>Priority response required</span></div>
+      </article>
+      <article class="metric">
+        <div class="metric-top"><span>Assets affected</span><span class="metric-icon amber">⌂</span></div>
+        <strong id="kpiAssets">02</strong>
+        <small id="kpiAssetsSub">1 clinic · 1 ambulance</small>
+        <div class="metric-foot"><span class="mini-bar amber-bar"></span><span>Damage assessment active</span></div>
+      </article>
+      <article class="metric">
+        <div class="metric-top"><span>Roads blocked</span><span class="metric-icon blue">⌁</span></div>
+        <strong id="kpiRoads">01</strong>
+        <small id="kpiRoadsSub">Bridge approach R-14</small>
+        <div class="metric-foot"><span class="mini-bar blue-bar"></span><span>Alternate route identified</span></div>
+      </article>
+      <article class="metric">
+        <div class="metric-top"><span>NavIC L5+S accuracy</span><span class="metric-icon green">⌖</span></div>
+        <strong id="kpiAccuracy">4.12<span class="unit">m</span></strong>
+        <small id="kpiAccuracySub"><b class="green-text">Dual-band lock</b> · ≤10 m SPS target</small>
+        <div class="metric-foot"><span class="mini-bar green-bar"></span><span id="kpiAccuracyFoot">7 IRNSS/NVS SVs · Iono corrected</span></div>
+      </article>
+    </section>
+
+    <!-- NavIC Location Identifier & Constellation Telemetry -->
+    <section class="panel navic-panel" id="navic-panel">
+      <div class="panel-head">
+        <div>
+          <h2>NavIC Location Identifier (IRNSS / NVS)</h2>
+          <p>Resolve, verify, and pin emergency locations using Indian regional satellite constellation IDs instead of GPS</p>
+        </div>
+        <div class="panel-tools">
+          <select id="bandSelect" class="small-select" aria-label="NavIC frequency band mode">
+            <option value="L5+S">L5 (1176.45 MHz) + S (2498.028 MHz)</option>
+            <option value="L1+L5">L1 (1575.42 MHz) + L5 (NVS-01+)</option>
+            <option value="S-ONLY">S-Band Resilient (2498.028 MHz)</option>
+          </select>
+          <button class="small-btn" id="acquireNavicBtn">✦ Pin receiver to NavIC</button>
+        </div>
+      </div>
+
+      <div class="navic-grid">
+        <div class="navic-resolver">
+          <label class="field-label" for="navicQueryInput">Resolve NavIC Location ID or Lat, Lon</label>
+          <div class="resolver-row">
+            <input id="navicQueryInput" class="text-input" type="text" value="NAVIC-IN-TN-130827N-0802707E" placeholder="e.g. NAVIC-IN-TN-130827N-0802707E or 13.0827, 80.2707">
+            <button class="btn btn-primary" id="resolveNavicBtn">Locate</button>
+          </div>
+          <div class="preset-row">
+            <span class="preset-label">Switch problem:</span>
+            <button class="chip-btn active" type="button" data-problem="chennai">Chennai Flood</button>
+            <button class="chip-btn" type="button" data-problem="wayanad">Wayanad Landslide</button>
+            <button class="chip-btn" type="button" data-problem="guwahati">Guwahati Flood</button>
+            <button class="chip-btn" type="button" data-problem="puri">Puri Cyclone</button>
+          </div>
+
+          <div class="navic-readout" id="navicReadout">
+            <div>
+              <small>ACTIVE NAVIC IDENTIFIER</small>
+              <b class="mono" id="activeNavicId">NAVIC-IN-TN-130827N-0802707E</b>
+            </div>
+            <div>
+              <small>GRID CELL · DATUM</small>
+              <b id="activeGridCell">IND-44Q-CH08 · ITRF/WGS84</b>
+            </div>
+            <div>
+              <small>SERVICE COVERAGE</small>
+              <b class="green-text" id="activeCoverage">PRIMARY ZONE (INDIA + 1500 KM)</b>
+            </div>
+            <div>
+              <small>IONOSPHERIC CORRECTION</small>
+              <b id="activeIono">Dual-Freq L5+S (-1.84 m)</b>
+            </div>
+          </div>
+          <p class="resolver-hint">Tip: Click anywhere on the map below to inspect its NavIC Location ID or pre-fill a new incident.</p>
+        </div>
+
+        <div class="navic-constellation">
+          <div class="constellation-head">
+            <b>Active NavIC Space Vehicles (7 locked)</b>
+            <span class="tag light">HDOP 1.12 · 42 ns timing</span>
+          </div>
+          <div class="sv-list" id="svList"></div>
+          <div class="navic-broadcast" id="navicBroadcast">
+            <span class="broadcast-pill">NAVIC ALERT MSG</span>
+            <span id="broadcastText">IMD / CWC CH-09: Adyar &amp; Cooum river levels +0.6 m above danger mark. Broadcast via NavIC L5/S safety-of-life frame.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel map-panel" id="map-section">
+        <div class="panel-head">
+          <div>
+            <h2>Geospatial incident map</h2>
+            <p>NavIC-georeferenced detections, rescuer unit position &amp; corridors (click map to identify NavIC ID)</p>
+          </div>
+          <div class="panel-tools">
+            <select id="mapLayerSelect" class="small-select" aria-label="Geographic map base layer">
+              <option value="street">Street Map</option>
+              <option value="satellite">Satellite Imagery</option>
+              <option value="topo">Geographic Topo</option>
+            </select>
+            <button class="small-btn" type="button" id="locateRescuerBtn" title="Center map on active rescuer unit">⚑ Rescuer</button>
+            <button class="small-btn" type="button" id="moveRescuerModeBtn" aria-pressed="false" title="Click map to reposition rescuer unit">⌖ Move rescuer</button>
+            <button class="small-btn" type="button" id="fitMap">◎ Fit all</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-footer">
+          <div class="map-legend">
+            <span><i class="legend-dot rescuer"></i> Rescuer unit</span>
+            <span><i class="legend-dot person"></i> People</span>
+            <span><i class="legend-dot building"></i> Building</span>
+            <span><i class="legend-dot road"></i> Blocked road</span>
+            <span><i class="legend-dot vehicle"></i> Vehicle</span>
+            <span><i class="legend-line"></i> Rescuer route</span>
+          </div>
+          <div class="map-cursor" id="mapCursorReadout">Rescuer: NAVIC-IN-TN-130817N-0802698E</div>
+        </div>
+      </article>
+
+      <article class="panel priority-panel" id="dispatch">
+        <div class="panel-head">
+          <div>
+            <h2>Priority response plan</h2>
+            <p>AI-assisted recommendations · human approval required</p>
+          </div>
+          <span class="priority-badge" id="dispatchBadge">P1 HIGH</span>
+        </div>
+
+        <div class="dispatch-callout" id="dispatchCallout">
+          <div class="callout-icon">!</div>
+          <div>
+            <b id="dispatchTitle">Rescue 4 stranded civilians</b>
+            <p id="dispatchSub">DET-101 · NAVIC-IN-TN-130827N-0802707E · rising water</p>
+          </div>
+        </div>
+
+        <div class="route-steps">
+          <div class="route-line"></div>
+          <div class="route-step">
+            <span class="step-dot rescuer-dot"></span>
+            <div>
+              <b id="stagingHubTitle">Rescuer · NDRF Boat Unit Alpha</b>
+              <small id="stagingHubNavic">NAVIC-IN-TN-130817N-0802698E · live unit fix</small>
+            </div>
+          </div>
+          <div class="route-step">
+            <span class="step-dot route"></span>
+            <div>
+              <b id="corridorName">NH-48 → Link Road B</b>
+              <small id="dispatchCorridor">1.8 km · estimated 9 min <span class="safe">PASSABLE</span></small>
+            </div>
+          </div>
+          <div class="route-step">
+            <span class="step-dot target"></span>
+            <div>
+              <b id="dispatchTargetTitle">DET-101 · Rescue target</b>
+              <small id="dispatchTargetCoord">NAVIC-IN-TN-130827N-0802707E (13.0827° N, 80.2707° E)</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="dispatch-meta">
+          <div>
+            <small>Recommended unit</small>
+            <b id="dispatchUnit">NDRF Boat Unit Alpha</b>
+          </div>
+          <div>
+            <small>Priority score</small>
+            <b class="red-text" id="dispatchScore">96.5 / 100</b>
+          </div>
+        </div>
+
+        <button class="btn btn-primary full" id="approveBtn">Review &amp; approve dispatch <span>→</span></button>
+        <p class="micro-note" id="dispatchNote">Prototype only — NavIC corridor verified; human sign-off required.</p>
+      </article>
+    </section>
+
+    <!-- Visual Imagery & India Geographic NavIC Coverage Map -->
+    <section class="imagery-grid" id="imagery-section">
+      <article class="panel uav-panel">
+        <div class="panel-head">
+          <div>
+            <h2>UAV aerial reconnaissance image</h2>
+            <p id="uavCaption">ISRO-DMSP-UAV-09 · Nadir orthophoto tagged with NavIC L5+S coordinates</p>
+          </div>
+          <div class="panel-tools">
+            <button class="small-btn" type="button" id="toggleHudBtn" aria-pressed="true">◈ NavIC HUD: ON</button>
+          </div>
+        </div>
+        <div class="uav-stage" id="uavStage">
+          <img id="uavImage" src="./assets/chennai-uav.svg" alt="UAV aerial disaster reconnaissance image">
+          <div class="uav-hud" id="uavHud">
+            <div class="uav-hud-bar">
+              <span class="mono" id="uavHudId">NAVIC-IN-TN-130827N-0802707E</span>
+              <span id="uavHudMeta">ALT 120m · L5+S LOCK</span>
+            </div>
+            <button class="uav-bbox crit" type="button" id="uavBoxCrit" style="left:36%;top:32%">DET-101 · Stranded (94%)</button>
+            <button class="uav-bbox warn" type="button" id="uavBoxWarn" style="left:60%;top:58%">DET-102 · Flooded Asset (91%)</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel india-geo-panel">
+        <div class="panel-head">
+          <div>
+            <h2>India geographic &amp; NavIC footprint map</h2>
+            <p>Regional disaster command map · click any problem site to switch mission</p>
+          </div>
+          <span class="tag light">1,500 KM ZONE</span>
+        </div>
+        <div id="indiaMap" aria-label="India geographic map with NavIC primary zone and disaster problem markers"></div>
+      </article>
+    </section>
+
+    <section class="panel detections-panel" id="detections">
+      <div class="panel-head">
+        <div>
+          <h2>Latest detections</h2>
+          <p id="missionSubtitle">UAV computer vision + satellite change analysis · NavIC mission ISRO-DMSP-UAV-09</p>
+        </div>
+        <div class="panel-tools">
+          <select id="riskFilter" class="small-select" aria-label="Filter detections by risk">
+            <option value="ALL">All risk levels</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="SEVERE">Severe</option>
+            <option value="BLOCKED">Blocked</option>
+            <option value="IMMOBILIZED">Immobilized</option>
+          </select>
+          <button class="small-btn" id="downloadCsv">⇩ Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Latest NavIC-tagged detections">
+          <thead>
+            <tr>
+              <th scope="col">DETECTION</th>
+              <th scope="col">OBJECT CLASS</th>
+              <th scope="col">NAVIC LOCATION ID</th>
+              <th scope="col">COORDINATES</th>
+              <th scope="col">CONFIDENCE</th>
+              <th scope="col">RISK STATUS</th>
+              <th scope="col">PRIORITY</th>
+              <th scope="col">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="detectionRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel agents-panel" id="agents">
+        <div class="panel-head">
+          <div>
+            <h2>Multi-agent activity</h2>
+            <p>Five specialist agents synchronized on NavIC georeferencing</p>
+          </div>
+          <span class="live-label" id="agentsStateLabel"><i></i> READY</span>
+        </div>
+        <div class="agent-list" id="agentList"></div>
+      </article>
+
+      <article class="panel ingest-panel" id="ingest">
+        <div class="panel-head">
+          <div>
+            <h2>Ingest mission data</h2>
+            <p>Import UAV images, CSV, or GeoJSON detections (auto-tagged with NavIC Location IDs)</p>
+          </div>
+          <span class="tag light">LOCAL PARSER</span>
+        </div>
+        <label class="upload-zone" id="uploadZone" for="fileInput">
+          <div class="upload-icon">⇧</div>
+          <b>Drop files here or <u>browse</u></b>
+          <small>Images, CSV, JSON, GeoJSON · processed locally in browser</small>
+          <input id="fileInput" type="file" multiple accept="image/*,.csv,.json,.geojson">
+        </label>
+        <div id="uploadStatus" class="upload-status">No files selected. Uploaded CSV/GeoJSON records are plotted with NavIC IDs.</div>
+        <div id="uploadPreview" class="upload-preview"></div>
+      </article>
+    </section>
+
+    <section class="panel exports-panel" id="exports">
+      <div class="panel-head">
+        <div>
+          <h2>Data exports</h2>
+          <p>Download structured NavIC-tagged outputs for your workflow</p>
+        </div>
+      </div>
+      <div class="export-actions">
+        <button class="export-card" id="geojsonBtn">
+          <span>⌖</span>
+          <b>GeoJSON detections</b>
+          <small>NavIC Location IDs + coordinates + band metadata</small>
+          <strong>Download file →</strong>
+        </button>
+        <button class="export-card" id="reportBtn">
+          <span>▤</span>
+          <b>Incident summary</b>
+          <small>NavIC fix quality, risk status &amp; response plan</small>
+          <strong>Download report →</strong>
+        </button>
+        <button class="export-card" id="jsonBtn">
+          <span>{ }</span>
+          <b>Detection JSON</b>
+          <small>Structured NavIC detection records</small>
+          <strong>Download file →</strong>
+        </button>
+      </div>
+    </section>
+
+    <footer>
+      <span>Disaster Zones · NavIC-Enabled Agentic Disaster Assessment &amp; Emergency Response</span>
+      <span><a class="footer-link" href="./tests.html">Run verification tests</a> · Prototype for PromptWars × TechSpark</span>
+    </footer>
+  </main>
+</div>
+
+<!-- Modal for Dispatch Review & New Incident -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeModal" aria-label="Close modal">×</button>
+    <div class="modal-symbol" id="modalSymbol">✓</div>
+    <h2 id="modalTitle">Dispatch review</h2>
+    <p id="modalText">This is a simulated workflow. No emergency services will be contacted.</p>
+    <form id="incidentForm" class="incident-form" hidden>
+      <div class="form-row">
+        <label>Object class
+          <input id="formClass" type="text" required placeholder="e.g. Person · family of 3">
+        </label>
+        <label>Risk status
+          <select id="formRisk">
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="SEVERE">SEVERE</option>
+            <option value="BLOCKED">BLOCKED</option>
+            <option value="IMMOBILIZED">IMMOBILIZED</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Latitude (° N)
+          <input id="formLat" type="number" step="0.0001" required value="13.0834">
+        </label>
+        <label>Longitude (° E)
+          <input id="formLon" type="number" step="0.0001" required value="80.2702">
+        </label>
+      </div>
+      <div class="form-preview-navic">
+        <span>Computed NavIC ID:</span>
+        <strong class="mono" id="formNavicPreview">NAVIC-IN-TN-130834N-0802702E</strong>
+      </div>
+      <label>Situation detail
+        <input id="formDetail" type="text" required placeholder="e.g. Isolated on first-floor balcony">
+      </label>
+    </form>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="cancelModal">Cancel</button>
+      <button class="btn btn-primary" type="button" id="confirmModal">Confirm demo action</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="./navic.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

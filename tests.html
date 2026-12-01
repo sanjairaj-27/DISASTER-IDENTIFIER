@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Disaster Zones — NavIC Verification Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f7fb; color: #172235; margin: 0; padding: 28px; }
+    main { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #e4eaf2; border-radius: 10px; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .summary { font-size: 13px; margin-bottom: 18px; font-weight: 700; }
+    .summary.pass { color: #147a5d; }
+    .summary.fail { color: #c93b3b; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    li { padding: 10px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #e4eaf2; }
+    li.pass { background: #eefaf5; border-color: #bfe8d6; }
+    li.fail { background: #fff0ef; border-color: #f3c4c1; color: #9c2525; }
+    a { display: inline-block; margin-top: 16px; color: #2563eb; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Disaster Zones · NavIC &amp; Security Test Suite</h1>
+    <div id="testSummary" class="summary" role="status">Running tests...</div>
+    <ul id="testResults"></ul>
+    <a href="./index.html">← Back to ResQ AI Dashboard</a>
+  </main>
+  <script src="./navic.js"></script>
+  <script src="./tests.js"></script>
+</body>
+</html>

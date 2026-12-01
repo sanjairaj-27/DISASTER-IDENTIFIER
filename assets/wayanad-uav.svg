@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Wayanad landslide UAV nadir aerial orthophoto">
+  <defs>
+    <linearGradient id="mud" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c5638"/>
+      <stop offset="60%" stop-color="#61412a"/>
+      <stop offset="100%" stop-color="#4e3422"/>
+    </linearGradient>
+    <pattern id="grid2" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#ffffff1a" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#2d5a3b"/>
+  <ellipse cx="150" cy="110" rx="190" ry="120" fill="#376b46"/>
+  <ellipse cx="640" cy="340" rx="210" ry="140" fill="#264c32"/>
+  <path d="M170 0 C260 110, 310 185, 390 250 C475 320, 560 390, 660 450 L495 450 C405 375, 325 300, 245 220 C175 150, 120 75, 70 0 Z" fill="url(#mud)"/>
+  <path d="M0 295 Q210 255 390 250 T800 205" fill="none" stroke="#427aa1" stroke-width="20" opacity="0.88"/>
+  <rect x="330" y="218" width="54" height="36" rx="3" fill="#cfd8dc" stroke="#fff" stroke-width="2"/>
+  <circle cx="285" cy="145" r="24" fill="#d94d4d" fill-opacity="0.25" stroke="#e45252" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="458" y="242" width="84" height="54" rx="4" fill="#d7ccc8" stroke="#eeb52f" stroke-width="2"/>
+  <ellipse cx="115" cy="272" rx="16" ry="9" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+  <path d="M132 266 Q205 225 280 152" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="8 6"/>
+  <rect width="800" height="450" fill="url(#grid2)"/>
+</svg>

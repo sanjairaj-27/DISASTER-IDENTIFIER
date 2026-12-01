@@ -1,0 +1,9 @@
+{
+  "name": "Disaster Zones — NavIC Disaster Response Command",
+  "short_name": "Disaster Zones",
+  "description": "Agentic disaster assessment and emergency response dashboard powered by NavIC location identification.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101b2d",
+  "theme_color": "#101b2d"
+}

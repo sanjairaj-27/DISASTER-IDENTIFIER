@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Chennai urban flood UAV nadir aerial orthophoto">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c5e68"/>
+      <stop offset="55%" stop-color="#4e6a66"/>
+      <stop offset="100%" stop-color="#2f4a54"/>
+    </linearGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#ffffff1c" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#46574c"/>
+  <path d="M0 110 C180 80, 290 210, 480 155 C620 115, 700 200, 800 175 L800 450 L0 450 Z" fill="url(#water)" opacity="0.92"/>
+  <path d="M0 245 Q220 190 420 260 T800 230 L800 325 Q540 360 320 310 T0 340 Z" fill="#2c4955" opacity="0.72"/>
+  <rect x="60" y="38" width="130" height="72" rx="4" fill="#8b9499" stroke="#cfd8dc" stroke-width="2"/>
+  <rect x="74" y="50" width="38" height="22" fill="#546e7a"/>
+  <rect x="245" y="105" width="96" height="82" rx="4" fill="#c9c2b8" stroke="#eceff1" stroke-width="2"/>
+  <circle cx="276" cy="134" r="5" fill="#e45252"/><circle cx="292" cy="132" r="5" fill="#e45252"/>
+  <circle cx="282" cy="148" r="5" fill="#e45252"/><circle cx="300" cy="146" r="5" fill="#e45252"/>
+  <rect x="442" y="210" width="132" height="90" rx="5" fill="#b7b3ab" stroke="#fff3cd" stroke-width="2"/>
+  <path d="M495 232 h26 v14 h14 v20 h-14 v14 h-26 v-14 h-14 v-20 h14 Z" fill="#d94d4d" opacity="0.85"/>
+  <path d="M0 365 L800 325" stroke="#5d6970" stroke-width="24"/>
+  <path d="M0 365 L800 325" stroke="#3c5e68" stroke-width="18" stroke-dasharray="18 8" opacity="0.75"/>
+  <rect x="570" y="318" width="46" height="22" rx="5" fill="#f8fafc" stroke="#4284dc" stroke-width="2" transform="rotate(-4 570 318)"/>
+  <ellipse cx="148" cy="276" rx="18" ry="8" fill="#0d9488" stroke="#fff" stroke-width="2" transform="rotate(-22 148 276)"/>
+  <path d="M164 268 Q225 220 278 158" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="8 6"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+</svg>
